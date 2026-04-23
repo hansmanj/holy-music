@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sanctus Generativus</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;700&family=Uncial+Antiqua&display=swap');
+
+  :root {
+    --gold: #c8a84b;
+    --gold-light: #e8cc7a;
+    --gold-dim: #7a6128;
+    --parchment: #f5e6c8;
+    --parchment-dark: #e8d4a8;
+    --ink: #2a1a0a;
+    --red-ink: #8b1a1a;
+    --blue-ink: #1a2a5a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0d0805;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 40px 20px 60px;
+    font-family: 'IM Fell English', serif;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at center, #1a0f05 0%, #050200 70%);
+    z-index: -2;
+  }
+
+  /* Candle glow columns */
+  .candles { position: fixed; inset: 0; pointer-events: none; z-index: -1; }
+  .candle {
+    position: absolute; bottom: 0; width: 2px;
+    background: linear-gradient(to top, var(--gold), transparent);
+    animation: flicker 3s ease-in-out infinite; opacity: 0.15;
+  }
+  @keyframes flicker {
+    0%,100% { opacity:.1; transform:scaleY(1) translateX(0); }
+    25% { opacity:.2; transform:scaleY(1.1) translateX(1px); }
+    50% { opacity:.15; transform:scaleY(.9) translateX(-1px); }
+    75% { opacity:.25; transform:scaleY(1.05) translateX(.5px); }
+  }
+
+  /* Manuscript */
+  .manuscript {
+    width: 100%; max-width: 720px;
+    background: var(--parchment);
+    border: 3px solid var(--gold);
+    box-shadow:
+      0 0 0 1px var(--gold-dim),
+      0 0 40px rgba(200,168,75,.3),
+      0 0 80px rgba(200,168,75,.1),
+      inset 0 0 60px rgba(180,140,60,.15);
+    position: relative; overflow: hidden;
+  }
+
+  .manuscript::before {
+    content: ''; position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 28px, rgba(100,70,20,.04) 28px, rgba(100,70,20,.04) 29px),
+      radial-gradient(ellipse at 20% 20%, rgba(200,168,75,.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(150,100,30,.06) 0%, transparent 50%);
+    pointer-events: none; z-index: 1;
+  }
+
+  /* Corner ornaments */
+  .corner { position: absolute; width: 80px; height: 80px; z-index: 2; }
+  .corner svg { width: 100%; height: 100%; }
+  .corner-tl { top:0; left:0; }
+  .corner-tr { top:0; right:0; transform:scaleX(-1); }
+  .corner-bl { bottom:0; left:0; transform:scaleY(-1); }
+  .corner-br { bottom:0; right:0; transform:scale(-1); }
+
+  .ms-content { position: relative; z-index: 3; padding: 60px 64px; }
+
+  /* Header */
+  .ms-title { text-align: center; margin-bottom: 32px; }
+  .ms-title h1 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(18px,4vw,30px);
+    color: var(--red-ink);
+    letter-spacing: .12em; line-height: 1.3;
+    text-shadow: 1px 1px 0 rgba(200,168,75,.3);
+  }
+  .ms-title .subtitle {
+    font-style: italic; color: var(--gold-dim);
+    font-size: 13px; margin-top: 6px; letter-spacing: .05em;
+  }
+
+  /* Divider */
+  .divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; }
+  .divider-line { flex:1; height:1px; background: linear-gradient(to right, transparent, var(--gold), transparent); }
+  .divider-ornament { color: var(--gold); font-size: 18px; line-height: 1; }
+
+  /* API Key */
+  .api-row { margin-bottom: 16px; }
+  .field-label {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 9px; letter-spacing: .15em;
+    color: var(--red-ink); display: block; margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  input[type=password], input[type=text] {
+    width: 100%; background: var(--parchment-dark);
+    border: 1px solid var(--gold-dim); color: var(--ink);
+    font-family: monospace; font-size: 12px;
+    padding: 7px 10px; outline: none;
+  }
+  input:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(200,168,75,.2); }
+
+  /* Controls */
+  .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .control-group { display: flex; flex-direction: column; gap: 6px; }
+  .control-group select {
+    background: var(--parchment-dark); border: 1px solid var(--gold-dim);
+    color: var(--ink); font-family: 'IM Fell English', serif;
+    font-size: 13px; padding: 6px 10px; cursor: pointer;
+    outline: none; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%237a6128'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px;
+  }
+  .control-group select:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(200,168,75,.2); }
+
+  /* Buttons row */
+  .btn-row { display: flex; gap: 10px; margin-bottom: 16px; }
+
+  .generate-btn {
+    flex: 1; padding: 14px;
+    background: linear-gradient(135deg, var(--gold-dim), var(--gold), var(--gold-dim));
+    border: 2px solid var(--gold); color: var(--ink);
+    font-family: 'Cinzel Decorative', serif; font-size: 13px;
+    letter-spacing: .2em; cursor: pointer; transition: all .3s;
+    position: relative; overflow: hidden;
+  }
+  .generate-btn:hover { background: linear-gradient(135deg, var(--gold), var(--gold-light), var(--gold)); box-shadow: 0 0 20px rgba(200,168,75,.4); }
+  .generate-btn:active { transform: scale(.99); }
+  .generate-btn.loading { pointer-events: none; opacity: .7; }
+  .generate-btn::before {
+    content: ''; position: absolute; top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.2), transparent);
+    transition: left .5s;
+  }
+  .generate-btn:hover::before { left: 100%; }
+
+  .play-btn {
+    padding: 14px 20px;
+    background: linear-gradient(135deg, #3a2a10, #5a4020, #3a2a10);
+    border: 2px solid var(--gold-dim); color: var(--parchment);
+    font-family: 'Cinzel', serif; font-size: 13px;
+    letter-spacing: .1em; cursor: pointer; transition: all .3s;
+    white-space: nowrap;
+  }
+  .play-btn:hover { border-color: var(--gold); box-shadow: 0 0 16px rgba(200,168,75,.3); }
+  .play-btn.playing { border-color: var(--gold); background: linear-gradient(135deg, #5a3a10, #8a6020, #5a3a10); }
+
+  /* Tempo */
+  .tempo-row {
+    display: flex; align-items: center; gap: 12px;
+    font-family: 'Cinzel', serif; font-size: 10px;
+    letter-spacing: .1em; color: var(--gold-dim);
+    margin-bottom: 16px;
+  }
+  input[type=range] { flex: 1; accent-color: var(--gold); }
+  #tempo-val { color: var(--red-ink); min-width: 32px; font-size: 12px; }
+
+  /* Fake staff */
+  .fake-staff { margin: 8px 0; height: 40px; opacity: .35; display: none; }
+  .fake-staff svg { width: 100%; height: 100%; }
+
+  /* Visualizer — real waveform canvas */
+  .viz-wrap { margin-bottom: 8px; display: none; }
+  canvas#viz {
+    width: 100%; height: 48px; display: block;
+    border: 1px solid var(--gold-dim);
+    background: rgba(200,168,75,.04);
+  }
+
+  /* Output */
+  .output-area {
+    min-height: 280px; border: 1px solid var(--gold-dim);
+    background: rgba(200,168,75,.05); padding: 32px;
+    position: relative; margin-top: 8px;
+  }
+  .output-area.streaming { border-color: var(--gold); box-shadow: 0 0 12px rgba(200,168,75,.15); }
+
+  .drop-cap::first-letter {
+    float: left;
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 72px; line-height: .75;
+    margin-right: 8px; margin-top: 4px;
+    color: var(--red-ink);
+    text-shadow: 2px 2px 0 var(--gold-dim);
+  }
+
+  .music-title-out {
+    font-family: 'Cinzel Decorative', serif; font-size: 16px;
+    color: var(--red-ink); text-align: center; margin-bottom: 20px; letter-spacing: .1em;
+  }
+  .music-subtitle-out {
+    font-style: italic; font-size: 12px; color: var(--gold-dim);
+    text-align: center; margin-top: -14px; margin-bottom: 20px; letter-spacing: .05em;
+  }
+  .stanza { margin-bottom: 24px; color: var(--ink); font-size: 15px; line-height: 1.9; }
+  .stanza-label {
+    font-family: 'Cinzel Decorative', serif; font-size: 9px;
+    color: var(--red-ink); letter-spacing: .2em; margin-bottom: 6px;
+  }
+  .rubric { color: var(--red-ink); font-style: italic; font-size: 12px; margin-bottom: 8px; }
+  .neume { color: var(--blue-ink); font-size: 13px; text-align: center; letter-spacing: .3em; margin: 4px 0 16px; opacity: .6; }
+  .colophon { margin-top: 24px; border-top: 1px solid var(--gold-dim); padding-top: 16px; font-size: 11px; font-style: italic; color: var(--gold-dim); text-align: right; }
+
+  .placeholder-text {
+    color: var(--gold-dim); font-style: italic; font-size: 14px;
+    text-align: center; padding: 60px 20px; line-height: 2; opacity: .7;
+  }
+
+  .cursor-blink {
+    display: inline-block; width: 2px; height: 16px;
+    background: var(--ink); animation: blink .8s step-end infinite;
+    vertical-align: middle; margin-left: 2px;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .ms-footer {
+    text-align: center; margin-top: 32px; font-size: 11px;
+    color: var(--gold-dim); font-style: italic; letter-spacing: .05em;
+  }
+
+  @media (max-width: 520px) {
+    .ms-content { padding: 40px 28px; }
+    .controls { grid-template-columns: 1fr; }
+    .drop-cap::first-letter { font-size: 52px; }
+    .btn-row { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="candles" id="candles"></div>
+
+<div class="manuscript">
+  <!-- Corner ornaments -->
+  <div class="corner corner-tl"><svg viewBox="0 0 80 80" fill="none">
+    <path d="M0 0 L80 0 L80 8 L8 8 L8 80 L0 80 Z" fill="#c8a84b" opacity=".4"/>
+    <path d="M0 0 L30 0 L30 4 L4 4 L4 30 L0 30 Z" fill="#c8a84b" opacity=".8"/>
+    <circle cx="20" cy="20" r="8" stroke="#c8a84b" stroke-width="1.5" fill="none" opacity=".6"/>
+    <path d="M12 20 Q20 8 28 20 Q20 32 12 20Z" fill="#c8a84b" opacity=".3"/>
+    <path d="M20 12 Q32 20 20 28 Q8 20 20 12Z" fill="#c8a84b" opacity=".3"/>
+  </svg></div>
+  <div class="corner corner-tr"><svg viewBox="0 0 80 80" fill="none">
+    <path d="M0 0 L80 0 L80 0 L80 80 L72 80 L72 8 L0 8 Z" fill="#c8a84b" opacity=".4"/>
+    <path d="M50 0 L80 0 L80 30 L76 30 L76 4 L50 4 Z" fill="#c8a84b" opacity=".8"/>
+    <circle cx="60" cy="20" r="8" stroke="#c8a84b" stroke-width="1.5" fill="none" opacity=".6"/>
+    <path d="M52 20 Q60 8 68 20 Q60 32 52 20Z" fill="#c8a84b" opacity=".3"/>
+  </svg></div>
+  <div class="corner corner-bl"><svg viewBox="0 0 80 80" fill="none">
+    <path d="M0 80 L80 80 L80 72 L8 72 L8 0 L0 0 Z" fill="#c8a84b" opacity=".4"/>
+    <path d="M0 50 L0 80 L30 80 L30 76 L4 76 L4 50 Z" fill="#c8a84b" opacity=".8"/>
+    <circle cx="20" cy="60" r="8" stroke="#c8a84b" stroke-width="1.5" fill="none" opacity=".6"/>
+  </svg></div>
+  <div class="corner corner-br"><svg viewBox="0 0 80 80" fill="none">
+    <path d="M80 80 L0 80 L0 72 L72 72 L72 0 L80 0 Z" fill="#c8a84b" opacity=".4"/>
+    <path d="M80 50 L80 80 L50 80 L50 76 L76 76 L76 50 Z" fill="#c8a84b" opacity=".8"/>
+    <circle cx="60" cy="60" r="8" stroke="#c8a84b" stroke-width="1.5" fill="none" opacity=".6"/>
+  </svg></div>
+
+  <div class="ms-content">
+    <div class="ms-title">
+      <h1>Sanctus Generativus</h1>
+      <p class="subtitle">A Divine Engine of Sacred Song &amp; Holy Canticle</p>
+    </div>
+
+    <div class="divider">
+      <div class="divider-line"></div>
+      <div class="divider-ornament">✦</div>
+      <div class="divider-line"></div>
+    </div>
+
+    <!-- API Key -->
+    <div class="api-row">
+      <label class="field-label">Anthropic API Key</label>
+      <input id="apiKey" type="password" placeholder="sk-ant-..." />
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+      <div class="control-group">
+        <label class="field-label">Form</label>
+        <select id="form">
+          <option value="hymn">Hymn</option>
+          <option value="chant">Gregorian Chant</option>
+          <option value="psalm">Psalm</option>
+          <option value="canticle">Canticle</option>
+          <option value="responsory">Responsory</option>
+          <option value="antiphon">Antiphon</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label class="field-label">Tone</label>
+        <select id="tone">
+          <option value="solemn">Solemn &amp; Austere</option>
+          <option value="joyful">Jubilant &amp; Bright</option>
+          <option value="penitential">Penitential &amp; Grave</option>
+          <option value="mystical">Mystical &amp; Ethereal</option>
+          <option value="triumphant">Triumphant &amp; Bold</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label class="field-label">Tradition</label>
+        <select id="tradition">
+          <option value="latin">Latin / Roman Rite</option>
+          <option value="byzantine">Byzantine</option>
+          <option value="coptic">Coptic</option>
+          <option value="anglican">Anglican</option>
+          <option value="invented">Invented Tongue</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label class="field-label">Subject</label>
+        <select id="subject">
+          <option value="light">Light &amp; Radiance</option>
+          <option value="water">Waters &amp; Depths</option>
+          <option value="silence">Holy Silence</option>
+          <option value="fire">Sacred Fire</option>
+          <option value="time">Eternity &amp; Time</option>
+          <option value="mercy">Mercy &amp; Grace</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="btn-row">
+      <button class="generate-btn" id="generateBtn" onclick="generateHolyMusic()">
+        ✦ &nbsp; INTONE THE SACRED &nbsp; ✦
+      </button>
+      <button class="play-btn" id="playBtn" onclick="togglePlay()">▶ Play</button>
+    </div>
+
+    <!-- Tempo -->
+    <div class="tempo-row">
+      <span>♩</span>
+      <input type="range" id="tempoSlider" min="30" max="90" value="52" oninput="updateTempo(this.value)" />
+      <span id="tempo-val">52</span>
+    </div>
+
+    <!-- Fake notation staff -->
+    <div class="fake-staff" id="staffArea">
+      <svg viewBox="0 0 600 40" preserveAspectRatio="none" fill="none">
+        <line x1="0" y1="8" x2="600" y2="8" stroke="#7a6128" stroke-width=".8"/>
+        <line x1="0" y1="16" x2="600" y2="16" stroke="#7a6128" stroke-width=".8"/>
+        <line x1="0" y1="24" x2="600" y2="24" stroke="#7a6128" stroke-width=".8"/>
+        <line x1="0" y1="32" x2="600" y2="32" stroke="#7a6128" stroke-width=".8"/>
+        <ellipse cx="40" cy="20" rx="5" ry="3.5" fill="#2a1a0a" opacity=".5"/>
+        <ellipse cx="70" cy="14" rx="5" ry="3.5" fill="#2a1a0a" opacity=".5"/>
+        <ellipse cx="100" cy="18" rx="5" ry="3.5" fill="#2a1a0a" opacity=".5"/>
+        <ellipse cx="130" cy="24" rx="5" ry="3.5" fill="#2a1a0a" opacity=".5"/>
+        <ellipse cx="160" cy="12" rx="5" ry="3.5" fill="#2a1a0a" opacity=".5"/>
+        <ellipse cx="200" cy="20" rx="5" ry="3.5" fill="#2a1a0a" opacity=".5"/>
+        <ellipse cx="240" cy="16" rx="5" ry="3.5" fill="#2a1a0a" opacity=".5"/>
+        <ellipse cx="270" cy="8" rx="5" ry="3.5" fill="#2a1a0a" opacity=".5"/>
+        <ellipse cx="310" cy="22" rx="5" ry="3.5" fill="#2a1a0a" opacity=".5"/>
+        <ellipse cx="350" cy="18" rx="5" ry="3.5" fill="#2a1a0a" opacity=".5"/>
+        <ellipse cx="390" cy="14" rx="5" ry="3.5" fill="#2a1a0a" opacity=".5"/>
+        <ellipse cx="430" cy="20" rx="5" ry="3.5" fill="#2a1a0a" opacity=".5"/>
+        <ellipse cx="470" cy="10" rx="5" ry="3.5" fill="#2a1a0a" opacity=".5"/>
+        <ellipse cx="510" cy="26" rx="5" ry="3.5" fill="#2a1a0a" opacity=".5"/>
+        <ellipse cx="550" cy="16" rx="5" ry="3.5" fill="#2a1a0a" opacity=".5"/>
+        <line x1="40" y1="17" x2="40" y2="6" stroke="#2a1a0a" stroke-width=".8" opacity=".5"/>
+        <line x1="70" y1="11" x2="70" y2="0" stroke="#2a1a0a" stroke-width=".8" opacity=".5"/>
+        <line x1="130" y1="21" x2="130" y2="32" stroke="#2a1a0a" stroke-width=".8" opacity=".5"/>
+        <line x1="270" y1="5" x2="270" y2="0" stroke="#2a1a0a" stroke-width=".8" opacity=".5"/>
+        <line x1="510" y1="23" x2="510" y2="32" stroke="#2a1a0a" stroke-width=".8" opacity=".5"/>
+      </svg>
+    </div>
+
+    <!-- Real waveform canvas -->
+    <div class="viz-wrap" id="vizWrap">
+      <canvas id="viz" width="560" height="48"></canvas>
+    </div>
+
+    <div class="output-area" id="outputArea">
+      <div class="placeholder-text">
+        ✦ &nbsp; Enter your API key, choose your form &amp; tone above,<br>
+        then invoke the engine to receive<br>
+        a wholly invented sacred composition. &nbsp; ✦
+      </div>
+    </div>
+
+    <div class="divider" style="margin-top:24px">
+      <div class="divider-line"></div>
+      <div class="divider-ornament">✦</div>
+      <div class="divider-line"></div>
+    </div>
+
+    <div class="ms-footer">
+      All compositions are fictitious &amp; bear no theological authority<br>
+      <em>Produced by the Generative Scriptorium · Anno Domini MMXXVI</em>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── Candles ──────────────────────────────────────────────────────────────────
+const candleContainer = document.getElementById('candles');
+for (let i = 0; i < 12; i++) {
+  const c = document.createElement('div');
+  c.className = 'candle';
+  c.style.left = (Math.random() * 100) + '%';
+  c.style.height = (40 + Math.random() * 60) + 'vh';
+  c.style.animationDelay = (Math.random() * 3) + 's';
+  c.style.animationDuration = (2 + Math.random() * 2) + 's';
+  candleContainer.appendChild(c);
+}
+
+// ─── Ethereal Web Audio engine ────────────────────────────────────────────────
+let audioCtx = null, analyser = null, reverb = null;
+let playing = false, schedulerTimer = null, vizFrame = null;
+let nextNoteTime = 0, beatInterval = 60 / 52, beatIndex = 0;
+let currentRoot = 261.63;
+
+const ROOT_FREQS = [261.63, 277.18, 293.66, 311.13, 329.63, 349.23, 369.99, 392.00, 415.30, 440.00, 466.16, 493.88];
+
+// Richer 4-note voicings (semitone offsets from root)
+const PROGRESSIONS = [
+  [[0,7,12,16],[5,9,14,17],[0,7,12,16],[7,11,14,19]],
+  [[0,7,12,16],[9,12,16,21],[5,9,14,17],[7,11,14,19]],
+  [[0,7,12,16],[7,11,14,19],[9,12,16,21],[5,9,14,17]],
+  [[0,4,7,11],[2,5,9,14],[7,11,14,19],[0,4,7,12]],
+];
+let currentProgression = PROGRESSIONS[0];
+
+function semis(root, n) { return root * Math.pow(2, n / 12); }
+
+function buildReverb(ctx) {
+  const conv = ctx.createConvolver();
+  const len = ctx.sampleRate * 4;
+  const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = buf.getChannelData(ch);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+  }
+  conv.buffer = buf;
+  return conv;
+}
+
+function ensureAudio() {
+  if (audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 512;
+  reverb = buildReverb(audioCtx);
+  reverb.connect(analyser);
+  analyser.connect(audioCtx.destination);
+}
+
+function playEtherealChord(freqs, t, dur) {
+  const attack  = Math.min(2.5, dur * 0.35);
+  const release = Math.min(3.0, dur * 0.45);
+  const detunes = [-8, -3, 0, 3, 8]; // cents spread for shimmer/chorus
+
+  freqs.forEach((freq, fi) => {
+    detunes.forEach((detCents, di) => {
+      const osc  = audioCtx.createOscillator();
+      const filt = audioCtx.createBiquadFilter();
+      const g    = audioCtx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.value = freq * Math.pow(2, detCents / 1200);
+
+      filt.type = 'lowpass';
+      filt.frequency.value = 1600;
+      filt.Q.value = 0.4;
+
+      const stagger = fi * 0.07 + di * 0.02;
+      const noteT = t + stagger;
+      const vol = (fi === 0 ? 0.16 : 0.09) / detunes.length;
+
+      g.gain.setValueAtTime(0, noteT);
+      g.gain.linearRampToValueAtTime(vol, noteT + attack);
+      g.gain.setValueAtTime(vol, noteT + dur - release);
+      g.gain.linearRampToValueAtTime(0, noteT + dur + release * 0.5);
+
+      osc.connect(filt); filt.connect(g);
+      const dry = audioCtx.createGain(); dry.gain.value = 0.2;
+      const wet = audioCtx.createGain(); wet.gain.value = 0.8;
+      g.connect(dry); dry.connect(analyser);
+      g.connect(wet); wet.connect(reverb);
+
+      osc.start(noteT);
+      osc.stop(noteT + dur + release + 0.5);
+    });
+
+    // Bell shimmer on top note
+    if (fi === freqs.length - 1) {
+      const bell = audioCtx.createOscillator();
+      const bg = audioCtx.createGain();
+      bell.type = 'triangle';
+      bell.frequency.value = freq * 2;
+      bg.gain.setValueAtTime(0.035, t);
+      bg.gain.exponentialRampToValueAtTime(0.0001, t + 2.5);
+      bell.connect(bg); bg.connect(reverb);
+      bell.start(t); bell.stop(t + 3);
+    }
+  });
+}
+
+function scheduler() {
+  while (nextNoteTime < audioCtx.currentTime + 0.15) {
+    const chord = currentProgression[beatIndex % currentProgression.length];
+    const freqs = chord.map(s => semis(currentRoot / 2, s));
+    const dur = beatInterval * 6;
+    playEtherealChord(freqs, nextNoteTime, dur);
+    nextNoteTime += beatInterval * 4;
+    beatIndex++;
+  }
+  schedulerTimer = setTimeout(scheduler, 50);
+}
+
+function drawViz() {
+  const canvas = document.getElementById('viz');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  function frame() {
+    vizFrame = requestAnimationFrame(frame);
+    const data = new Uint8Array(analyser.frequencyBinCount);
+    analyser.getByteTimeDomainData(data);
+    ctx.fillStyle = 'rgba(245,230,200,0.18)';
+    ctx.fillRect(0,0,W,H);
+    ctx.beginPath();
+    ctx.strokeStyle = '#8b1a1a';
+    ctx.lineWidth = 1.2;
+    const sw = W / data.length;
+    let x = 0;
+    for (let i = 0; i < data.length; i++) {
+      const y = ((data[i] / 128) - 1) * (H * 0.4) + H / 2;
+      i === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+      x += sw;
+    }
+    ctx.lineTo(W, H/2);
+    ctx.stroke();
+  }
+  frame();
+}
+
+function startPlay() {
+  ensureAudio();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  currentRoot = ROOT_FREQS[Math.floor(Math.random() * ROOT_FREQS.length)];
+  currentProgression = PROGRESSIONS[Math.floor(Math.random() * PROGRESSIONS.length)];
+  beatIndex = 0;
+  nextNoteTime = audioCtx.currentTime + 0.1;
+  scheduler();
+  document.getElementById('vizWrap').style.display = 'block';
+  document.getElementById('staffArea').style.display = 'block';
+  drawViz();
+  playing = true;
+  const btn = document.getElementById('playBtn');
+  btn.textContent = '■ Stop'; btn.classList.add('playing');
+}
+
+function stopPlay() {
+  clearTimeout(schedulerTimer);
+  cancelAnimationFrame(vizFrame);
+  playing = false;
+  document.getElementById('vizWrap').style.display = 'none';
+  const btn = document.getElementById('playBtn');
+  btn.textContent = '▶ Play'; btn.classList.remove('playing');
+}
+
+function togglePlay() { playing ? stopPlay() : startPlay(); }
+
+function updateTempo(val) {
+  beatInterval = 60 / val;
+  document.getElementById('tempo-val').textContent = val;
+}
+
+// ─── Claude API generation ────────────────────────────────────────────────────
+async function generateHolyMusic() {
+  const apiKey = document.getElementById('apiKey').value.trim();
+  if (!apiKey) { alert('Enter your Anthropic API key above.'); return; }
+
+  const btn = document.getElementById('generateBtn');
+  const output = document.getElementById('outputArea');
+  const form = document.getElementById('form').value;
+  const tone = document.getElementById('tone').value;
+  const tradition = document.getElementById('tradition').value;
+  const subject = document.getElementById('subject').value;
+
+  btn.classList.add('loading'); btn.textContent = '· · · invoking · · ·';
+  output.classList.add('streaming');
+  output.innerHTML = '<span class="cursor-blink"></span>';
+  document.getElementById('staffArea').style.display = 'block';
+
+  const system = `You are a composer and scribe of sacred music in a fantastical tradition. You write entirely INVENTED religious music — not real liturgy, not real theology. The text should sound genuinely liturgical and ancient but be entirely made up. Use archaic-sounding words, invented divine names, made-up place names, and fake theological concepts. The music is purely fictional and for entertainment.
+
+Respond ONLY with a JSON object (no markdown, no explanation) in this exact structure:
+{
+  "title": "...",
+  "subtitle": "...",
+  "rubric": "...",
+  "neumes": "...",
+  "stanzas": [
+    { "label": "Verse I", "text": "line one\\nline two\\nline three\\nline four" },
+    { "label": "Refrain", "text": "..." },
+    { "label": "Verse II", "text": "..." },
+    { "label": "Doxology", "text": "..." }
+  ],
+  "colophon": "..."
+}`;
+
+  const user = `Compose invented sacred music:
+- Form: ${form}
+- Tone: ${tone}
+- Tradition: ${tradition} (phonetic feel only — invent everything)
+- Subject: ${subject}
+
+Make it feel authentically old but with entirely made-up theology, invented divine names, and imaginary rituals. At least 4 stanzas. For "invented tongue" tradition, invent words freely.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1200,
+        system,
+        messages: [{ role: 'user', content: user }]
+      })
+    });
+
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    const raw = data.content.map(b => b.text || '').join('');
+    const match = raw.match(/\{[\s\S]*\}/);
+    if (!match) throw new Error('No JSON found in response.');
+    renderComposition(JSON.parse(match[0]));
+  } catch (err) {
+    output.innerHTML = `<div class="placeholder-text" style="color:#8b1a1a"><em>The scriptorium fell silent...<br>${escHtml(err.message)}</em></div>`;
+  } finally {
+    btn.classList.remove('loading');
+    btn.innerHTML = '✦ &nbsp; INTONE THE SACRED &nbsp; ✦';
+    output.classList.remove('streaming');
+  }
+}
+
+function renderComposition(c) {
+  const output = document.getElementById('outputArea');
+  let html = '';
+  if (c.title)    html += `<div class="music-title-out">${escHtml(c.title)}</div>`;
+  if (c.subtitle) html += `<div class="music-subtitle-out">${escHtml(c.subtitle)}</div>`;
+  if (c.rubric)   html += `<div class="rubric">☩ ${escHtml(c.rubric)}</div>`;
+  if (c.neumes)   html += `<div class="neume">${escHtml(c.neumes)}</div>`;
+
+  (c.stanzas || []).forEach((s, i) => {
+    html += `<div class="stanza">`;
+    if (s.label) html += `<div class="stanza-label">${escHtml(s.label)}</div>`;
+    const lines = (s.text || '').split('\n').map(escHtml).join('<br>');
+    html += `<div class="${i === 0 ? 'drop-cap' : ''}">${lines}</div>`;
+    html += `</div>`;
+  });
+
+  if (c.colophon) html += `<div class="colophon">${escHtml(c.colophon)}</div>`;
+  output.innerHTML = html;
+}
+
+function escHtml(s) {
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
